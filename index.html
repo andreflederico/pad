@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Chosen Palette: Warm Neutral (bg-gray-100, bg-white, text-slate-800) com um acento Azul (text-blue-600) -->
+    <!-- Application Structure Plan: Foi escolhida uma estrutura de SPA com navegação lateral (sidebar) persistente. Esta arquitetura é superior a um documento linear (como o original) porque permite exploração não-linear, servindo tanto como módulo de aprendizado (passo a passo) quanto como guia de referência rápida (acesso direto a "Armadilhas" ou "Referência"). Cada link da barra lateral exibe uma "página" de conteúdo principal, ocultando as outras. Isso foca a atenção do usuário e torna a navegação intuitiva. As interações incluem a navegação de conteúdo dinâmico e botões para "Copiar" os blocos de código, uma funcionalidade essencial para um tópico de programação. -->
+    <!-- Visualization & Content Choices: Módulo 1 (Conceitos) -> Página 'Início', com um diagrama Fork-Join feito em HTML/Tailwind para substituir a [imagem] e aderir à restrição "NO SVG". Módulo 2 (Prós/Contras) -> Página 'Prós e Contras' usando layout de 3 colunas (grid) para fácil comparação. Módulos 3/4 (Código) -> Dividido em 3 páginas lógicas ('Primeiros Passos', 'Paralelizando Loops', 'Armadilhas Comuns'). Cada uma apresenta texto de apoio e blocos de código (`<pre>`). O código "errado" em 'Armadilhas' será sutilmente destacado com cores de aviso (vermelho) e as soluções com cores de sucesso (verde), melhorando a didática. Interação: Botões "Copiar" (usando `document.execCommand`) em todo o código. Módulo 5 (Resumo) -> Página 'Referência Rápida' com listas. Nenhuma biblioteca de gráfico (Chart.js) é necessária, pois o conteúdo é textual e de código. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <title>Guia Interativo OpenMP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-link.active {
+            background-color: #EBF8FF;
+            color: #2B6CB0;
+            font-weight: 600;
+        }
+        .code-block {
+            position: relative;
+        }
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4A5568;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .code-block:hover .copy-button {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-slate-800">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <nav class="md:w-64 bg-white p-4 shadow-md md:sticky md:top-0 md:h-screen">
+            <h1 class="text-2xl font-bold text-blue-700 mb-6">Guia OpenMP</h1>
+            <ul class="space-y-2">
+                <li><a href="#inicio" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="inicio">Início (Visão Geral)</a></li>
+                <li><a href="#pros-contras" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="pros-contras">Prós e Contras</a></li>
+                <li><a href="#primeiros-passos" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="primeiros-passos">Primeiros Passos</a></li>
+                <li><a href="#paralelizando-loops" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="paralelizando-loops">Paralelizando Loops</a></li>
+                <li><a href="#armadilhas" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="armadilhas">Armadilhas Comuns</a></li>
+                <li><a href="#referencia" class="nav-link block px-4 py-2 rounded-lg hover:bg-gray-200" data-page="referencia">Referência Rápida</a></li>
+            </ul>
+        </nav>
+
+        <main class="flex-1 p-6 md:p-10">
+            
+            <section id="inicio" class="content-section space-y-6">
+                <h2 class="text-3xl font-bold mb-4">Início: O Que é OpenMP?</h2>
+                <p class="text-lg text-gray-700">
+                    Esta seção apresenta os conceitos fundamentais do OpenMP. Você entenderá por que ele foi criado,
+                    o que ele é (uma API, não uma linguagem!), e o modelo visual "Fork-Join" que define como ele funciona.
+                    É a base para entender todo o resto.
+                </p>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">O "Muro" da Frequência</h3>
+                    <p>Por que os computadores não estão ficando "mais rápidos" (em GHz) como antes? A resposta curta é calor e limites físicos. A indústria não podia mais acelerar um único cérebro, então a solução foi nos dar computadores com múltiplos "cérebros" (núcleos). O OpenMP é uma ferramenta para colocarmos todos esses núcleos para trabalhar juntos na mesma tarefa.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">O que é OpenMP (Open Multi-Processing)?</h3>
+                    <p>É uma **API** (Interface de Programação de Aplicações) que nos permite escrever código paralelo em sistemas de **memória compartilhada**. Em vez de reescrever seu programa, você adiciona "diretivas" (comentários especiais `#pragma`) que o compilador usa para criar threads e dividir o trabalho.</p>
+                    <p class="mt-2"><strong>Analogia do Quebra-Cabeça:</strong> Pense em montar um quebra-cabeça de 5000 peças. Fazer isso sozinho (serial) leva muito tempo. OpenMP é como "contratar" 7 assistentes (para 8 núcleos) que olham para a *mesma mesa* e *mesma caixa de peças* (memória compartilhada) e montam seções diferentes ao mesmo tempo.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">O Modelo "Fork-Join"</h3>
+                    <p>Este é o conceito visual mais importante. Seu programa não roda em paralelo o tempo todo. Ele usa o modelo "Fork-Join" (Garfo-Junção).</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                        <div class="flex flex-col items-center space-y-2">
+                            <p class="font-medium">Programa Serial (1 thread)</p>
+                            <div class="w-1 h-10 bg-blue-600"></div>
+                            <p class="font-bold text-blue-700">--- #pragma omp parallel (FORK) ---</p>
+                            <p class="text-sm text-gray-600">Região Paralela Começa</p>
+                            <div class="flex space-x-4">
+                                <div class="flex flex-col items-center"><div class="w-1 h-16 bg-red-500"></div><p class="text-sm">Thread 0</p></div>
+                                <div class="flex flex-col items-center"><div class="w-1 h-16 bg-red-500"></div><p class="text-sm">Thread 1</p></div>
+                                <div class="flex flex-col items-center"><div class="w-1 h-16 bg-red-500"></div><p class="text-sm">Thread 2</p></div>
+                                <div class="flex flex-col items-center"><div class="w-1 h-16 bg-red-500"></div><p class="text-sm">Thread 3</p></div>
+                            </div>
+                            <p class="text-sm text-gray-600">Região Paralela Termina</p>
+                            <p class="font-bold text-blue-700">--- Fim da Região (JOIN) ---</p>
+                            <div class="w-1 h-10 bg-blue-600"></div>
+                            <p class="font-medium">Programa Serial (1 thread)</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pros-contras" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold mb-4">Prós e Contras</h2>
+                <p class="text-lg text-gray-700">
+                    Nenhuma ferramenta é perfeita. Aqui, exploramos as vantagens que tornam o OpenMP tão popular
+                    e as desvantagens ou limitações críticas que você precisa conhecer. Esta seção ajuda a decidir
+                    *quando* e *onde* usar OpenMP.
+                </p>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold mb-3 text-green-700">🌟 Vantagens</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong>Simplicidade:</strong> Adicionar `#pragmas` é mais fácil do que reescrever tudo com pthreads ou MPI.</li>
+                            <li><strong>Paralelismo Incremental:</strong> Você pode paralelizar seu código aos poucos, um loop de cada vez.</li>
+                            <li><strong>Portabilidade:</strong> O mesmo código compila e roda em Linux, Windows, macOS com GCC, Clang, MSVC, etc.</li>
+                            <li><strong>Foco em Memória Compartilhada:</strong> Todos os threads "veem" as mesmas variáveis, sem gerenciamento complexo de mensagens.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold mb-3 text-red-700">🌪️ Desvantagens</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong>Apenas Memória Compartilhada:</strong> Não serve (sozinho) para rodar em um *cluster* de 100 computadores. Para isso, usa-se MPI.</li>
+                            <li><strong>Overhead:</strong> O "Fork-Join" (criar e destruir threads) tem um custo. Tarefas muito pequenas podem ficar *mais lentas*.</li>
+                            <li><strong>Bugs Paralelos:</strong> Introduz as "Condições de Corrida" (Race Conditions), onde o resultado se torna imprevisível.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold mb-3 text-blue-700">🎯 Quando Usar?</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong>Cenário Ideal:</strong> Um único servidor/PC potente (16, 32, 64 núcleos).</li>
+                            <li><strong>Tipo de Problema:</strong> Seu código passa 90% do tempo dentro de alguns *loops `for`* gigantes.</li>
+                            <li><strong>Exemplos:</strong> Computação científica, processamento de imagem, análise de dados em memória, simulações físicas.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="primeiros-passos" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold mb-4">Primeiros Passos: "Olá, Mundo" Paralelo</h2>
+                <p class="text-lg text-gray-700">
+                    Vamos colocar a mão na massa. Antes de acelerar qualquer coisa, você precisa saber como
+                    compilar seu código com OpenMP e como executar o programa paralelo mais básico.
+                    Esta é a base para todos os exemplos futuros.
+                </p>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">Compilando com OpenMP</h3>
+                    <p>O OpenMP não é ativado por padrão. Você precisa passar uma flag para o compilador:</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-bash"># GCC / Clang
+gcc -fopenmp meu_programa.c -o meu_programa
+
+# MSVC (Visual Studio)
+Project Properties -> C/C++ -> Language -> OpenMP Support: Yes (/openmp)</code></pre>
+                        <button class="copy-button" data-copy-target="compilando">Copiar</button>
+                        <textarea id="compilando" class="sr-only"># GCC / Clang
+gcc -fopenmp meu_programa.c -o meu_programa
+
+# MSVC (Visual Studio)
+Project Properties -> C/C++ -> Language -> OpenMP Support: Yes (/openmp)</textarea>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">Exemplo 1: O "Olá, Mundo" Paralelo</h3>
+                    <p>A diretiva `#pragma omp parallel` "faz o fork" e cria a equipe de threads. Todo o bloco `{...}` seguinte é executado por *todas* as threads.</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt; // Cabeçalho principal do OpenMP
+
+int main() {
+    printf("Estou no mundo serial.\n");
+
+    // Diretiva: "Fork"! Crie a equipe de threads agora.
+    #pragma omp parallel
+    {
+        int n_threads = omp_get_num_threads(); // Quantos somos?
+        int thread_id = omp_get_thread_num(); // Quem sou eu?
+
+        printf("Ola, mundo paralelo! Eu sou a thread %d de %d\n", thread_id, n_threads);
+
+    } // Fim do bloco paralelo. "Join"! A equipe é dispensada.
+
+    printf("De volta ao mundo serial.\n");
+    return 0;
+}</code></pre>
+                        <button class="copy-button" data-copy-target="ola-mundo">Copiar</button>
+                        <textarea id="ola-mundo" class="sr-only">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+
+int main() {
+    printf("Estou no mundo serial.\n");
+
+    #pragma omp parallel
+    {
+        int n_threads = omp_get_num_threads();
+        int thread_id = omp_get_thread_num();
+
+        printf("Ola, mundo paralelo! Eu sou a thread %d de %d\n", thread_id, n_threads);
+
+    }
+
+    printf("De volta ao mundo serial.\n");
+    return 0;
+}</textarea>
+                    </div>
+                    <p class="mt-4 font-medium"><strong>Resultado Esperado:</strong> A ordem das mensagens "Ola, mundo paralelo" será completamente bagunçada e diferente a cada execução. Isso é normal e esperado!</p>
+                </div>
+            </section>
+
+            <section id="paralelizando-loops" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold mb-4">O "Pão com Manteiga": Paralelizando Loops</h2>
+                <p class="text-lg text-gray-700">
+                    Este é o uso mais comum e poderoso do OpenMP. A diretiva `parallel` sozinha é raramente útil,
+                    pois faz todas as threads executarem a *mesma* coisa. O que queremos é **dividir o trabalho**
+                    de um loop `for` entre as threads.
+                </p>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold mb-3">Diretiva: `#pragma omp parallel for`</h3>
+                    <p>Esta diretiva combinada faz duas coisas: 1) Cria a equipe de threads (`parallel`) e 2) Automaticamente divide as iterações do loop `for` seguinte entre elas (`for`).</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#define N 1000000
+
+int main() {
+    static double A[N], B[N], C[N];
+    int i;
+
+    // Inicializa os vetores (trabalho serial)
+    for (i = 0; i < N; i++) {
+        A[i] = (double)i;
+        B[i] = (double)i * 2.0;
+    }
+
+    // Trabalho Paralelo: Somar dois vetores
+    // O "for" diz ao OpenMP para dividir as iterações (o 'i')
+    // Ex: Se N=1000 e temos 4 threads:
+    // Thread 0: i = 0 a 249
+    // Thread 1: i = 250 a 499
+    // etc.
+    #pragma omp parallel for
+    for (i = 0; i < N; i++) {
+        C[i] = A[i] + B[i];
+    }
+
+    printf("Soma de vetores concluida.\n");
+    return 0;
+}</code></pre>
+                        <button class="copy-button" data-copy-target="parallel-for">Copiar</button>
+                        <textarea id="parallel-for" class="sr-only">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#define N 1000000
+
+int main() {
+    static double A[N], B[N], C[N];
+    int i;
+
+    for (i = 0; i < N; i++) {
+        A[i] = (double)i;
+        B[i] = (double)i * 2.0;
+    }
+
+    #pragma omp parallel for
+    for (i = 0; i < N; i++) {
+        C[i] = A[i] + B[i];
+    }
+
+    printf("Soma de vetores concluida.\n");
+    return 0;
+}</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="armadilhas" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold mb-4">Armadilhas Comuns: Condições de Corrida</h2>
+                <p class="text-lg text-gray-700">
+                    O paralelismo introduz novos bugs. O mais famoso é a "Condição de Corrida" (Race Condition).
+                    Isso acontece quando múltiplas threads tentam ler e escrever na *mesma* variável ao *mesmo tempo*.
+                    Aqui vemos o problema e as duas soluções mais comuns.
+                </p>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                    <h3 class="text-2xl font-semibold mb-3 text-red-700">O Problema: Race Condition na Prática</h3>
+                    <p>E se quiséssemos calcular a *soma total* do vetor `C`? Este código está **ERRADO**.</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-c">// ... código anterior ...
+double soma_total = 0.0;
+
+// ISSO ESTÁ ERRADO!
+#pragma omp parallel for
+for (int i = 0; i < N; i++) {
+    // CONDIÇÃO DE CORRIDA!
+    // Todas as threads tentam ler e escrever em "soma_total"
+    // ao mesmo tempo.
+    soma_total = soma_total + C[i];
+}
+printf("Soma total (ERRADA): %f\n", soma_total);</code></pre>
+                        <button class="copy-button" data-copy-target="race-condition">Copiar</button>
+                        <textarea id="race-condition" class="sr-only">double soma_total = 0.0;
+
+// ISSO ESTÁ ERRADO!
+#pragma omp parallel for
+for (int i = 0; i < N; i++) {
+    soma_total = soma_total + C[i];
+}
+printf("Soma total (ERRADA): %f\n", soma_total);</textarea>
+                    </div>
+                    <p class="mt-4"><strong>Por que dá errado?</strong> A operação `x = x + 1` não é *atômica*. Ela é: (1) Ler `x`, (2) Calcular `x+1`, (3) Escrever `x`. Duas threads podem ler o *mesmo* valor antigo de `x` antes que a outra salve o novo valor.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                    <h3 class="text-2xl font-semibold mb-3 text-green-700">Solução 1 (Rápida): `reduction`</h3>
+                    <p>O OpenMP tem uma cláusula mágica para esta operação. Cada thread calcula uma "soma parcial" privada. No final, o OpenMP soma todas as somas parciais na variável final. Esta é a forma **correta** e **rápida**.</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-c">double soma_total = 0.0;
+
+// O OpenMP cuida da "mágica" da redução (soma)
+#pragma omp parallel for reduction(+:soma_total)
+for (int i = 0; i < N; i++) {
+    soma_total = soma_total + C[i];
+}
+printf("Soma total (CORRETA): %f\n", soma_total);</code></pre>
+                        <button class="copy-button" data-copy-target="reduction">Copiar</button>
+                        <textarea id="reduction" class="sr-only">double soma_total = 0.0;
+
+#pragma omp parallel for reduction(+:soma_total)
+for (int i = 0; i < N; i++) {
+    soma_total = soma_total + C[i];
+}
+printf("Soma total (CORRETA): %f\n", soma_total);</textarea>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                    <h3 class="text-2xl font-semibold mb-3 text-yellow-700">Solução 2 (Lenta): `critical`</h3>
+                    <p>Às vezes, a lógica é complexa demais para um `reduction`. A diretiva `critical` "tranca a porta", permitindo que apenas uma thread entre naquela seção de cada vez. Resolve a "race condition", mas é **muito lento** (quase serial).</p>
+                    <div class="code-block mt-4">
+                        <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-c">double soma_total = 0.0;
+
+#pragma omp parallel for
+for (int i = 0; i < N; i++) {
+    // "critical" força esta parte a ser serializada
+    #pragma omp critical
+    {
+        soma_total = soma_total + C[i];
+    }
+}</code></pre>
+                        <button class="copy-button" data-copy-target="critical">Copiar</button>
+                        <textarea id="critical" class="sr-only">double soma_total = 0.0;
+
+#pragma omp parallel for
+for (int i = 0; i < N; i++) {
+    #pragma omp critical
+    {
+        soma_total = soma_total + C[i];
+    }
+}</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="referencia" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold mb-4">Referência Rápida e Próximos Passos</h2>
+                <p class="text-lg text-gray-700">
+                    Esta é sua "cola" (cheat sheet). Aqui estão as diretivas e funções mais importantes
+                    que você usará 90% do tempo, além de uma lista de tópicos avançados para quando
+                    você quiser se aprofundar.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold mb-3">Revisão Rápida</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong>`#pragma omp parallel`</strong>: Cria a equipe de threads.</li>
+                            <li><strong>`#pragma omp parallel for`</strong>: Divide um loop pela equipe.</li>
+                            <li><strong>`omp_get_num_threads()`</strong>: Pergunta "quantos threads?".</li>
+                            <li><strong>`omp_get_thread_num()`</strong>: Pergunta "quem sou eu?".</li>
+                            <li><strong>`reduction(+:var)`</strong>: Evita "race conditions" em somas.</li>
+                            <li><strong>`#pragma omp critical`</strong>: Protege uma seção crítica (lento).</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold mb-3">Tópicos Avançados (Para Estudar)</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>Controle de Threads: `omp_set_num_threads()`</li>
+                            <li>Escopo de Variável: `private`, `shared`, `firstprivate`</li>
+                            <li>Divisão de Trabalho: `#pragma omp sections`</li>
+                            <li>Paralelismo de Tarefas: `#pragma omp task`</li>
+                            <li>Vetorização: `#pragma omp simd`</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const copyButtons = document.querySelectorAll('.copy-button');
+
+            function showPage(pageId) {
+                contentSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.remove('hidden');
+                }
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    window.location.hash = pageId;
+                    showPage(pageId);
+                });
+            });
+
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-copy-target');
+                    const target = document.getElementById(targetId);
+                    
+                    if (target) {
+                        const textToCopy = target.value;
+
+                        if (navigator.clipboard && window.isSecureContext) {
+                            navigator.clipboard.writeText(textToCopy).then(() => {
+                                button.textContent = 'Copiado!';
+                                setTimeout(() => { button.textContent = 'Copiar'; }, 2000);
+                            });
+                        } else {
+                            const textArea = document.createElement('textarea');
+                            textArea.value = textToCopy;
+                            textArea.style.position = 'fixed';
+                            textArea.style.left = '-9999px';
+                            textArea.style.top = '-9999px';
+                            document.body.appendChild(textArea);
+                            textArea.focus();
+                            textArea.select();
+                            try {
+                                document.execCommand('copy');
+                                button.textContent = 'Copiado!';
+                                setTimeout(() => { button.textContent = 'Copiar'; }, 2000);
+                            } catch (err) {
+                                console.error('Falha ao copiar:', err);
+                            }
+                            document.body.removeChild(textArea);
+                        }
+                    }
+                });
+            });
+
+            const initialPage = window.location.hash ? window.location.hash.substring(1) : 'inicio';
+            showPage(initialPage);
+        });
+    </script>
+
+</body>
+</html>
